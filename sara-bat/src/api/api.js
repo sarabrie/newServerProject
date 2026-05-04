@@ -1,4 +1,4 @@
-const BASE_URL = "http://localhost:3000";
+const BASE_URL = "http://localhost:3001";
 
 async function request(url, options = {}) {
   const res = await fetch(url, options);
@@ -7,12 +7,27 @@ async function request(url, options = {}) {
 }
 
 export async function login(username, password) {
+  console.log("API: login called with username:", password);
+
   try {
-    const users = await request(
-      `${BASE_URL}/users?username=${username}&password=${password}`
-    );
-    const { website, ...userWithoutPassword } = users[0];
-    return users.length ? userWithoutPassword : null;
+    const res = await fetch(`${BASE_URL}/users/login`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ username, password })
+    });
+
+    const data = await res.json(); // תמיד לקרוא קודם
+
+    if (!res.ok) {
+      console.error("Server error:", data);
+      return null;
+    }
+
+    const { password: _, ...userWithoutPassword } = data;
+    return userWithoutPassword;
+
   } catch (error) {
     console.error("Login error:", error);
     return null;

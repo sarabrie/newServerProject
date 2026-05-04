@@ -26,4 +26,16 @@ const signup = async (req, res) => {
   }
 };
 
-module.exports = { login, signup };
+
+const createUser = async (req, res) => {
+  const { username, password } = req.body;  
+
+  try {
+    const newUser = await userService.createUser({ username, password });
+    res.json(newUser);
+  } catch (err) {
+    res.status(400).json({ message: err.message });
+  }
+};
+
+module.exports = { login, signup, createUser };

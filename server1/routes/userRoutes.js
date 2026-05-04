@@ -8,5 +8,6 @@ router.post("/login", userController.login);
 
 // הרשמה
 router.post("/signup", userController.signup);
+router.post("/createUser", userController.createUser);
 
 module.exports = router;

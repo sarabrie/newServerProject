@@ -14,6 +14,7 @@ const login = async (username, password) => {
 
 // SIGNUP
 const signup = async (username, password) => {
+  console.log("UserService: signup called with username:", password); 
   const existing = await userModel.findByUsername(username);
 
   if (existing) {

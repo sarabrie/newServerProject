@@ -24,7 +24,7 @@ const findByUsername = (username) => {
       "SELECT * FROM users WHERE username=?",
       [username],
       (err, result) => {
-        if (err) return reject(err);
+        if (err) return false;
         resolve(result[0]);
       }
     );

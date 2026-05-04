@@ -36,29 +36,53 @@ export async function login(username, password) {
 
 export async function signUp(username) {
   try {
-    const users = await request(
-      `${BASE_URL}/users?username=${encodeURIComponent(username)}`
-    );
-    if (users.length) throw new Error("שם משתמש כבר קיים");
+    const res = await fetch(`${BASE_URL}/users/signUp`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ username, password })
+    });
+   
+    const data = await res.json(); // תמיד לקרוא קודם
+
+    if (!res.ok) {
+      console.error("Server error:", data);
+      return null;
+    }
+
+    const { password: _, ...userWithoutPassword } = data;
+    return userWithoutPassword;
+
   } catch (error) {
-    console.error("SignUp error:", error);
-    throw error;
+    console.error("Login error:", error);
+    return null;
   }
 }
 
 export async function createUser(user) {
-  try {
-    if (!user.username) throw new Error("חסר שם משתמש");
-    const fullUser = await request(`${BASE_URL}/users`, {
+    try {
+    const res = await fetch(`${BASE_URL}/users/createUser`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(user)
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ username, password })
     });
-    const { website, ...userWithoutPassword } = fullUser;
+   
+    const data = await res.json(); // תמיד לקרוא קודם
+
+    if (!res.ok) {
+      console.error("Server error:", data);
+      return null;
+    }
+
+    const { password: _, ...userWithoutPassword } = data;
     return userWithoutPassword;
+
   } catch (error) {
-    console.error("CreateUser error:", error);
-    throw error;
+    console.error("Login error:", error);
+    return null;
   }
 }
 

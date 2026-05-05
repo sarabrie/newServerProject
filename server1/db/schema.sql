@@ -29,25 +29,24 @@ CREATE TABLE passwords (
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
--- 4. טבלת פוסטים (הייתה חסרה לך!)
+--- עדכון טבלת פוסטים
 CREATE TABLE posts (
-    id VARCHAR(50) PRIMARY KEY,
-    userId VARCHAR(50),
+    id INT AUTO_INCREMENT PRIMARY KEY, -- שינוי ל-INT וצבירת מספר אוטומטית
+    userId VARCHAR(50), -- נשאר VARCHAR כי הוא מקושר לטבלת users
     title VARCHAR(255),
     body TEXT,
     FOREIGN KEY (userId) REFERENCES users(id)
 );
 
--- 5. טבלת תגובות (מקשרת לפוסטים)
+-- עדכון טבלת תגובות
 CREATE TABLE comments (
-    id VARCHAR(50) PRIMARY KEY,
-    postId VARCHAR(50), 
+    id INT AUTO_INCREMENT PRIMARY KEY, -- שינוי ל-INT
+    postId INT, -- חייב להיות INT כדי להתאים ל-id של posts
     name VARCHAR(255),
     email VARCHAR(255),
     body TEXT,
-    FOREIGN KEY (postId) REFERENCES posts(id)
+    FOREIGN KEY (postId) REFERENCES posts(id) ON DELETE CASCADE
 );
-
 -- 6. טבלת אלבומים
 CREATE TABLE albums (
     id VARCHAR(50) PRIMARY KEY,

@@ -7,7 +7,7 @@ import { useState } from "react";
  * @param {Function} onCreateMany - function to call with valid items (e.g. crud.createMany)
  * @returns {object}
  */
-export default function useRowInputs(addItemFields, primaryField, onCreateMany) {
+export default function useRowInputs(addItemFields, primaryField, onCreateMany)  {
   const [newRows, setNewRows] = useState([]);
 
  

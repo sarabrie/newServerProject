@@ -9,10 +9,18 @@ function PostItem({ item, onDelete, onChange }) {
   const [isExpanded, setIsExpanded] = useState(false);
   const { userId } = useParams();
   const navigate = useNavigate();
-  const handleSave = () => {
-    onChange(item, { title, body });
+
+// בתוך PostItem.jsx
+const handleSave = async () => {
+  try {
+    // שליחת העדכון לשרת ול-State המרכזי
+    await onChange(item, { title, body }); 
     setIsEditing(false);
-  };
+    // אם ה-ListPage בנוי נכון, הוא אמור להתרנדר מחדש כאן
+  } catch (error) {
+    alert("העדכון נכשל");
+  }
+};
   const handleShowComments = () => {
     navigate(`/users/${userId}/posts/${item.id}/comments`);
 

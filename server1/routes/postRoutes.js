@@ -3,16 +3,15 @@ const router = express.Router();
 const postController = require("../controllers/postController");
 
 // --- פוסטים (Posts) ---
-router.get("/", postController.getAllPosts); // קבלת פוסטים (תומך בסינון לפי userId)
-router.post("/", postController.createPost); // הוספת פוסט חדש
-router.put("/:id", postController.updatePost); // עדכון פוסט (רק אם שייך למשתמש)
-router.delete("/:id", postController.deletePost); // מחיקת פוסט
+router.get("/", postController.getAllPosts); 
+router.post("/", postController.createPost); 
+router.put("/:id", postController.updatePost); // יצפה ל-userId ב-Query
+router.delete("/:id", postController.deletePost); // יצפה ל-userId ב-Query
 
 // --- תגובות (Comments) ---
-// קבלת כל התגובות של פוסט ספציפי (למשל: /posts/5/comments)
 router.get("/:id/comments", postController.getPostComments);
-router.post("/:id/comments", postController.addComment); // הוספת תגובה לפוסט
-router.put("/comments/:commentId", postController.updateComment); // עדכון תגובה
-router.delete("/comments/:commentId", postController.deleteComment); // מחיקת תגובה
+router.post("/:id/comments", postController.addComment); 
+router.put("/comments/:commentId", postController.updateComment); 
+router.delete("/comments/:commentId", postController.deleteComment); 
 
 module.exports = router;

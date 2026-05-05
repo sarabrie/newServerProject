@@ -3,7 +3,7 @@ const todoService = require("../services/todoService");
 // קבלת כל המשימות (תומך בסינון לפי userId מה-Query)
 const getAllTodos = async (req, res) => {
     try {
-        console.log("Received query:", req.query); // הוספת לוג לבדיקת ה-Query  
+        console.log( req.query); // הוספת לוג לבדיקת ה-Query  
         const { userId } = req.query; // מחלץ את ה-ID מה-URL (למשל ?userId=1)
         const todos = await todoService.getTodosByUser(userId);
         res.json(todos);
@@ -15,6 +15,7 @@ const getAllTodos = async (req, res) => {
 // יצירת משימה חדשה
 const createTodo = async (req, res) => {
     try {
+        console.log("Received body for new todo:", req.body); // לוג לבדיקה
         const { userId, title } = req.body;
         const newTodo = await todoService.addTodo({ userId, title, completed: false });
         res.status(201).json(newTodo);

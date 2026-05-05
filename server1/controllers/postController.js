@@ -21,11 +21,11 @@ const createPost = async (req, res) => {
     }
 };
 
-// פונקציה חדשה: עדכון פוסט
 const updatePost = async (req, res) => {
     try {
         const { id } = req.params;
-        const updatedPost = await postService.updatePost(id, req.body);
+        const { userId } = req.query; // חילוץ המשתמש המבצע
+        const updatedPost = await postService.updatePost(id, userId, req.body);
         res.json(updatedPost);
     } catch (err) {
         res.status(400).json({ message: err.message });
@@ -35,7 +35,16 @@ const updatePost = async (req, res) => {
 const deletePost = async (req, res) => {
     try {
         const { id } = req.params;
-        await postService.removePost(id);
+        const { userId } = req.query; // חילוץ המשתמש המבצע מה-URL
+        
+        console.log(`Controller: בקשת מחיקת פוסט ${id} ע"י משתמש ${userId}`);
+        
+        const result = await postService.removePost(id, userId);
+        
+        if (result.affectedRows === 0) {
+            return res.status(403).json({ message: "לא נמצא פוסט למחיקה או שאין לך הרשאה" });
+        }
+        
         res.json({ message: "הפוסט נמחק בהצלחה" });
     } catch (err) {
         res.status(400).json({ message: err.message });
@@ -54,10 +63,9 @@ const getPostComments = async (req, res) => {
     }
 };
 
-// פונקציה חדשה: הוספת תגובה
 const addComment = async (req, res) => {
     try {
-        const { id } = req.params; // ID של הפוסט
+        const { id } = req.params; 
         const newComment = await postService.createComment({ ...req.body, postId: id });
         res.status(201).json(newComment);
     } catch (err) {
@@ -65,29 +73,36 @@ const addComment = async (req, res) => {
     }
 };
 
-// פונקציה חדשה: עדכון תגובה
 const updateComment = async (req, res) => {
     try {
         const { commentId } = req.params;
-        const updated = await postService.editComment(commentId, req.body);
+        const { userId } = req.query;
+        const updated = await postService.editComment(commentId, userId, req.body);
         res.json(updated);
     } catch (err) {
         res.status(400).json({ message: err.message });
     }
 };
 
-// פונקציה חדשה: מחיקת תגובה
 const deleteComment = async (req, res) => {
     try {
         const { commentId } = req.params;
-        await postService.removeComment(commentId);
+        const { userId } = req.query;
+
+        console.log(`Controller: בקשת מחיקת תגובה ${commentId} ע"י משתמש ${userId}`);
+
+        const result = await postService.removeComment(commentId, userId);
+        
+        if (result.affectedRows === 0) {
+            return res.status(403).json({ message: "לא ניתן למחוק את התגובה" });
+        }
+
         res.json({ message: "התגובה נמחקה" });
     } catch (err) {
         res.status(400).json({ message: err.message });
     }
 };
 
-// ייצוא של כל הפונקציות - וודאי שכולן מופיעות כאן!
 module.exports = { 
     getAllPosts, 
     createPost, 

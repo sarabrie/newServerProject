@@ -31,21 +31,28 @@ const create = (postData) => {
     });
 };
 
-// פונקציה חדשה: עדכון פוסט ב-SQL
-const update = (id, postData) => {
+const update = (id, userId, postData) => {
     return new Promise((resolve, reject) => {
-        db.query("UPDATE posts SET ? WHERE id = ?", [postData, id], (err, result) => {
+        // עדכון רק אם ה-id וה-userId מתאימים
+        db.query("UPDATE posts SET ? WHERE id = ? AND userId = ?", [postData, id, userId], (err, result) => {
             if (err) return reject(err);
-            resolve({ id, ...postData });
+            resolve(result);
         });
     });
 };
 
-const deleteById = (id) => {
+const deleteById = (id, userId) => {
     return new Promise((resolve, reject) => {
-        db.query("DELETE FROM posts WHERE id = ?", [id], (err, result) => {
+        // שלב א': ניתוק התגובות מהפוסט (הפיכת postId ל-null)
+        db.query("UPDATE comments SET postId = NULL WHERE postId = ?", [id], (err, result) => {
             if (err) return reject(err);
-            resolve(result);
+
+            // שלב ב': עכשיו אפשר למחוק את הפוסט בבטחה
+            const sql = "DELETE FROM posts WHERE id = ? AND userId = ?";
+            db.query(sql, [id, userId], (err, result) => {
+                if (err) return reject(err);
+                resolve(result);
+            });
         });
     });
 };
@@ -61,32 +68,36 @@ const getComments = (postId) => {
     });
 };
 
-// פונקציה חדשה: הוספת תגובה ב-SQL
 const addComment = (commentData) => {
-    const { postId, name, email, body } = commentData;
+    // הוצאנו את userId מהרשימה כי הוא לא קיים בטבלת comments ב-DB
+    const { postId, name, email, body } = commentData; 
+    
     return new Promise((resolve, reject) => {
-        db.query("INSERT INTO comments (postId, name, email, body) VALUES (?, ?, ?, ?)", 
-        [postId, name, email, body], (err, result) => {
-            if (err) return reject(err);
+        const query = "INSERT INTO comments (postId, name, email, body) VALUES (?, ?, ?, ?)";
+        const values = [postId, name, email, body];
+
+        db.query(query, values, (err, result) => {
+            if (err) {
+                console.error("MySQL Error:", err); // הדפסת השגיאה המדויקת לטרמינל של השרת
+                return reject(err);
+            }
             resolve({ id: result.insertId, ...commentData });
         });
     });
 };
 
-// פונקציה חדשה: עדכון תגובה ב-SQL
-const updateComment = (id, commentData) => {
+const updateComment = (id, userId, commentData) => {
     return new Promise((resolve, reject) => {
-        db.query("UPDATE comments SET ? WHERE id = ?", [commentData, id], (err, result) => {
+        db.query("UPDATE comments SET ? WHERE id = ? AND userId = ?", [commentData, id, userId], (err, result) => {
             if (err) return reject(err);
-            resolve({ id, ...commentData });
+            resolve(result);
         });
     });
 };
 
-// פונקציה חדשה: מחיקת תגובה ב-SQL
-const deleteComment = (id) => {
+const deleteComment = (id, userId) => {
     return new Promise((resolve, reject) => {
-        db.query("DELETE FROM comments WHERE id = ?", [id], (err, result) => {
+        db.query("DELETE FROM comments WHERE id = ? AND userId = ?", [id, userId], (err, result) => {
             if (err) return reject(err);
             resolve(result);
         });

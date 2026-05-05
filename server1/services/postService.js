@@ -16,15 +16,15 @@ const addPost = async (postData) => {
     return await postModel.create(postData);
 };
 
-// פונקציה חדשה: עדכון פוסט
-const updatePost = async (id, postData) => {
-    if (!id) throw new Error("מזהה פוסט חסר");
-    return await postModel.update(id, postData);
+const updatePost = async (id, userId, postData) => {
+    if (!id || !userId) throw new Error("מזהה פוסט או משתמש חסר");
+    return await postModel.update(id, userId, postData);
 };
 
-const removePost = async (id) => {
-    // מוחק את הפוסט מהדאטה-בייס
-    return await postModel.deleteById(id);
+const removePost = async (id, userId) => {
+    if (!id || !userId) throw new Error("מזהה פוסט או משתמש חסר");
+    console.log(`Service: מוחק פוסט ${id} עבור משתמש ${userId}`);
+    return await postModel.deleteById(id, userId);
 };
 
 // --- תגובות (Comments) ---
@@ -34,7 +34,6 @@ const getCommentsByPost = async (postId) => {
     return await postModel.getComments(postId);
 };
 
-// פונקציה חדשה: יצירת תגובה
 const createComment = async (commentData) => {
     if (!commentData.body || !commentData.postId) {
         throw new Error("תגובה חייבת להכיל תוכן ומזהה פוסט");
@@ -42,15 +41,14 @@ const createComment = async (commentData) => {
     return await postModel.addComment(commentData);
 };
 
-// פונקציה חדשה: עדכון תגובה
-const editComment = async (id, commentData) => {
-    if (!id) throw new Error("מזהה תגובה חסר");
-    return await postModel.updateComment(id, commentData);
+const editComment = async (id, userId, commentData) => {
+    if (!id || !userId) throw new Error("מזהה תגובה או משתמש חסר");
+    return await postModel.updateComment(id, userId, commentData);
 };
 
-// פונקציה חדשה: מחיקת תגובה
-const removeComment = async (id) => {
-    return await postModel.deleteComment(id);
+const removeComment = async (id, userId) => {
+    if (!id || !userId) throw new Error("מזהה תגובה או משתמש חסר");
+    return await postModel.deleteComment(id, userId);
 };
 
 module.exports = { 

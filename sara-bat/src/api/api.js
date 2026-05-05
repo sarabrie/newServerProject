@@ -165,13 +165,35 @@ export async function getInnerList(to, from, Id, start = 0, limit = 10) {
   }
 }
 
-export async function updateData(type, id, payload) {
+// api.js
+
+export async function updateData(type, id, updatedBody) {
   try {
-    return await request(`${BASE_URL}/${type}/${id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload)
+    // 1. שליפת המשתמש המחובר
+    const savedUser = localStorage.getItem("currentUser");
+    const user = savedUser ? JSON.parse(savedUser) : null;
+    const currentUserId = user ? user.id : null;
+
+    // 2. בניית ה-URL עם ה-userId (כדי שה-Controller יקבל אותו ב-req.query)
+    const url = `${BASE_URL}/${type}/${id}?userId=${currentUserId}`;
+
+    console.log(`מעדכן ${type} מזהה ${id} עבור משתמש ${currentUserId}`);
+
+    const res = await fetch(url, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(updatedBody),
     });
+
+    if (!res.ok) {
+      // כאן אנחנו מנסים לקבל את הודעת השגיאה המפורטת מהשרת
+      const errorData = await res.json().catch(() => ({}));
+      throw new Error(errorData.message || "Network response was not ok");
+    }
+
+    return await res.json();
   } catch (error) {
     console.error("UpdateData error:", error);
     throw error;
@@ -180,38 +202,75 @@ export async function updateData(type, id, payload) {
 
 export async function deleteData(type, id) {
   try {
-    let url;
+    // 1. שליפת המשתמש מה-localStorage
+    const savedUser = localStorage.getItem("currentUser");
+    if (!savedUser) {
+      throw new Error("User not found in localStorage. Please login again.");
+    }
 
-    // בדיקה: האם זו תגובה?
-    // לפי השרת שלך: router.delete("/comments/:commentId", ...)
+    // 2. המרה לאובייקט וקבלת ה-ID
+    const user = JSON.parse(savedUser);
+    const currentUserId = user.id;
+console.log(`deleteData called with type: ${type}, id: ${id}, for userId: ${currentUserId}`);  
+    let url;
     if (type === "comments") {
       url = `${BASE_URL}/posts/comments/${id}`; 
     } else {
-      // נתיב רגיל כמו: /users/1 או /todos/1 או /posts/1
       url = `${BASE_URL}/${type}/${id}`;
     }
 
-    console.log(`Deleting ${type} with id ${id} from URL: ${url}`);
+    // 3. הוספת ה-userId ל-URL כדי שהשרת יקבל אותו ב-req.query
+    const urlWithAuth = `${url}?userId=${currentUserId}`;
 
-    // שימוש ב-fetch (או ב-request אם הגדרת פונקציית עזר כזו)
-    const res = await fetch(url, { method: "DELETE" });
+console.log(`Attempting to delete with URL: ${urlWithAuth}`); // לוג לבדיקה
+    const res = await fetch(urlWithAuth, { 
+      method: "DELETE",
+      headers: {
+        "Content-Type": "application/json"
+      }
+    });
 
-    if (!res.ok) throw new Error(`Failed to delete ${type}`);
+    console.log(`סטטוס תגובה מהשרת: ${res.status}`);
+
+    if (!res.ok) {
+      const errorData = await res.json();
+      throw new Error(errorData.message || `Failed to delete ${type}`);
+    }
 
     return true;
   } catch (error) {
-    console.error("DeleteData error:", error);
+    console.error("שגיאה בפונקציית deleteData:", error.message);
     throw error;
   }
 }
 
-export async function createData(type, payload) {
+export async function createData(type, newData) {
   try {
-    return await request(`${BASE_URL}/${type}`, {
+    const savedUser = localStorage.getItem("currentUser");
+    const user = savedUser ? JSON.parse(savedUser) : null;
+
+    // בניית ה-URL בצורה חכמה
+    let url = `${BASE_URL}/${type}`;
+    
+    // אם מדובר בתגובה, נבנה את הנתיב ההיררכי
+    if (type === "comments" && newData.postId) {
+      url = `${BASE_URL}/posts/${newData.postId}/comments`;
+    }
+
+    // נשלח רק מה שצריך (בלי userId אם זה קומנטס, או לפי הלוגיקה שלך)
+    const bodyData = type === "comments" 
+      ? newData // לתגובה לא צריך userId ב-DB שלך
+      : { ...newData, userId: user?.id };
+
+    const res = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload)
+      body: JSON.stringify(bodyData),
     });
+
+    if (!res.ok) throw new Error("Network response was not ok");
+    return await res.json();
+
   } catch (error) {
     console.error("CreateData error:", error);
     throw error;

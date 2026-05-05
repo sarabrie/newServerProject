@@ -120,20 +120,37 @@ export async function toggleCompleted(todo) {
   }
 }
 
-export async function getList(type, userId, start = 0, limit = 10) {
+export async function getList(type, userId, start = 0, limit = 10, parentResourceId = null) {
   try {
-    let url = `${BASE_URL}/${type}?_start=${start}&_limit=${limit}`;
-    if (userId) {
-      url += `&userId=${userId}`;
+    let url;
+
+    // בדיקה: האם אנחנו מחפשים תגובות של פוסט ספציפי?
+    if (type === "comments" && parentResourceId) {
+      // בונה נתיב כמו: http://localhost:3001/posts/5/comments
+      url = `${BASE_URL}/posts/${parentResourceId}/comments`;
+    } else {
+      // נתיב רגיל כמו: http://localhost:3001/todos
+      url = `${BASE_URL}/${type}`;
     }
+
+    // הוספת ה-userId ל-Query String אם הוא קיים (למשל עבור todos או posts)
+    if (userId) {
+      url += `?userId=${userId}`;
+    }
+
+    console.log(`Fetching from URL: ${url}`);
+
     const res = await fetch(url);
     if (!res.ok) throw new Error(`Failed to fetch ${type}`);
-    return await res.json();
+
+    const data = await res.json();
+    return data;
   } catch (error) {
     console.error(`Error fetching ${type}:`, error);
     return [];
   }
 }
+  
 
 export async function getInnerList(to, from, Id, start = 0, limit = 10) {
   try {
@@ -163,7 +180,24 @@ export async function updateData(type, id, payload) {
 
 export async function deleteData(type, id) {
   try {
-    await request(`${BASE_URL}/${type}/${id}`, { method: "DELETE" });
+    let url;
+
+    // בדיקה: האם זו תגובה?
+    // לפי השרת שלך: router.delete("/comments/:commentId", ...)
+    if (type === "comments") {
+      url = `${BASE_URL}/posts/comments/${id}`; 
+    } else {
+      // נתיב רגיל כמו: /users/1 או /todos/1 או /posts/1
+      url = `${BASE_URL}/${type}/${id}`;
+    }
+
+    console.log(`Deleting ${type} with id ${id} from URL: ${url}`);
+
+    // שימוש ב-fetch (או ב-request אם הגדרת פונקציית עזר כזו)
+    const res = await fetch(url, { method: "DELETE" });
+
+    if (!res.ok) throw new Error(`Failed to delete ${type}`);
+
     return true;
   } catch (error) {
     console.error("DeleteData error:", error);

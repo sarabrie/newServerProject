@@ -26,12 +26,7 @@ function Register() {
     try {
       await signUp(formData.username);
 
-      navigate("/complete-profile", {
-        state: {
-          username: formData.username,
-          password: formData.password
-        }
-      });
+ navigate(`/users/${user.id}/home`);
     } catch (err) {
       alert(err.message);
     }

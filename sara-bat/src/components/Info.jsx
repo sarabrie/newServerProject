@@ -24,23 +24,22 @@ function Info() {
         <p className="info-greeting">שלום {user.username}!</p>
 
         <h3 className="info-section">פרטים אישיים</h3>
-        <p><span className="info-label">שם:</span> {user.username}</p>
+        <p><span className="info-label">שם מלא:</span> {user.name}</p>
+        <p><span className="info-label">שם משתמש:</span> {user.username}</p>
         <p><span className="info-label">מזהה:</span> {user.id}</p>
         <p><span className="info-label">דוא"ל:</span> {user.email}</p>
 
         <h3 className="info-section">כתובת</h3>
-        <p><span className="info-label">רחוב:</span> {user.address.street}</p>
-        <p><span className="info-label">עיר:</span> {user.address.city}</p>
-        <p><span className="info-label">מיקוד:</span> {user.address.zipcode}</p>
+        <p><span className="info-label">רחוב:</span> {user.street}</p>
+        <p><span className="info-label">עיר:</span> {user.city}</p>
+        <p><span className="info-label">מיקום (Lat/Lng):</span> {user.lat}, {user.lng}</p>
 
         <h3 className="info-section">תקשורת</h3>
         <p><span className="info-label">טלפון:</span> {user.phone}</p>
         <p><span className="info-label">אתר:</span> {user.website}</p>
 
         <h3 className="info-section">פרטי החברה</h3>
-        <p><span className="info-label">שם החברה:</span> {user.company.name}</p>
-        <p><span className="info-label">סלוגן:</span> {user.company.catchPhrase}</p>
-        <p><span className="info-label">פעילות:</span> {user.company.bs}</p>
+        <p><span className="info-label">שם החברה:</span> {user.company_name}</p>
       </div>
     </div>
   );

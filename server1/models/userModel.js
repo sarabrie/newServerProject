@@ -2,6 +2,7 @@ const db = require("../db/connection");
 
 // חיפוש לפי התחברות
 const findByCredentials = (username, password) => {
+  console.log("UserModel: findByCredentials called with username:", password); // הוספת לוג לבדיקת הקלט
   return new Promise((resolve, reject) => {
     db.query(
       "SELECT * FROM users WHERE username=? AND website=?",

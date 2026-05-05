@@ -1,6 +1,6 @@
 import { Navigate, useParams } from "react-router-dom";
 import CommentsItem from "../components/items/CommentsItem";
-import { getInnerList, getCurrentUser } from "../api/api";
+import { getList, getCurrentUser } from "../api/api";
 import ListPage from "../components/ListPage";
 
 export default function CommentsPage() {
@@ -10,10 +10,13 @@ export default function CommentsPage() {
     alert("אין לך גישה לעמוד זה.");
     return <Navigate to={`http://localhost:5173/users/${currentUser.id}/home`} />;
   }
-  const fetchMycomments = async (page, limit) => {
-    const start = (page - 1) * limit;
-    return await getInnerList("comments", "postId", postId, start, limit);
-  };
+const fetchMycomments = async (page, limit) => {
+  const start = (page - 1) * limit;
+  
+  // מעבירים את postId כפרמטר החמישי (parentResourceId)
+  // שימי לב: userId כאן הוא null כי הסינון הוא לפי postId בנתיב השרת
+  return await getList("comments", userId, start, limit, postId);
+};
   return (
     <ListPage
       title="comments"

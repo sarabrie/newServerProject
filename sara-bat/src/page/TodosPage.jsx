@@ -6,10 +6,11 @@ import { getList ,getCurrentUser} from "../api/api";
 export default function TodosPage() {
   const { userId } = useParams();
   const currentUser = getCurrentUser();
-  if (userId !== currentUser.id) {
+// בתוך TodosPage.jsx
+if (userId != currentUser.id) { // שימוש ב- != כדי להתגבר על הבדלי string/number
     alert("אין לך גישה לעמוד זה.");
-    return <Navigate to={`http://localhost:5173/users/${currentUser.id}/home`} />; // החזר לדף הבית אם ID שונה
-  }
+    return <Navigate to={`/users/${currentUser.id}/home`} />; // נתיב יחסי
+}
 
   const updateTodo = (item, newTitle) => {
     return { ...item, title: newTitle };

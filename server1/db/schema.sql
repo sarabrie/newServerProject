@@ -54,3 +54,5 @@ CREATE TABLE todos (
     completed BOOLEAN,
     FOREIGN KEY (userId) REFERENCES users(id)
 );
+ALTER TABLE users ADD COLUMN blocked TINYINT(1) DEFAULT 0;
+

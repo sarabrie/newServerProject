@@ -1,11 +1,10 @@
 const postService = require("../services/postService");
-
-// --- פוסטים (Posts) ---
+const logger = require("../middleware/logger");
 
 const getAllPosts = async (req, res) => {
     try {
-        const { userId } = req.query;
-        const posts = await postService.getPosts(userId);
+        const { userId, _limit, _page, _sort, _order } = req.query;
+        const posts = await postService.getPosts(userId, { _limit, _page, _sort, _order });
         res.json(posts);
     } catch (err) {
         res.status(500).json({ message: err.message });
@@ -15,6 +14,7 @@ const getAllPosts = async (req, res) => {
 const createPost = async (req, res) => {
     try {
         const newPost = await postService.addPost(req.body);
+        logger.info(`פוסט נוצר על ידי userId=${req.body.userId}`);
         res.status(201).json(newPost);
     } catch (err) {
         res.status(400).json({ message: err.message });
@@ -22,10 +22,9 @@ const createPost = async (req, res) => {
 };
 
 const updatePost = async (req, res) => {
-    console.log("🔥 THIS IS THE CONTROLLER FILE");
     try {
         const { id } = req.params;
-        const { userId } = req.query; // חילוץ המשתמש המבצע
+        const { userId } = req.query;
         const updatedPost = await postService.updatePost(id, userId, req.body);
         res.json(updatedPost);
     } catch (err) {
@@ -36,28 +35,21 @@ const updatePost = async (req, res) => {
 const deletePost = async (req, res) => {
     try {
         const { id } = req.params;
-        const { userId } = req.query; // חילוץ המשתמש המבצע מה-URL
-        
-        console.log(`Controller: בקשת מחיקת פוסט ${id} ע"י משתמש ${userId}`);
-        
+        const { userId } = req.query;
         const result = await postService.removePost(id, userId);
-        
         if (result.affectedRows === 0) {
             return res.status(403).json({ message: "לא נמצא פוסט למחיקה או שאין לך הרשאה" });
         }
-        
+        logger.info(`פוסט id=${id} נמחק על ידי userId=${userId}`);
         res.json({ message: "הפוסט נמחק בהצלחה" });
     } catch (err) {
         res.status(400).json({ message: err.message });
     }
 };
 
-// --- תגובות (Comments) ---
-
 const getPostComments = async (req, res) => {
-    console.log("🔥 THIS IS THE CONTROLLER FILE");
     try {
-        const { id } = req.params; 
+        const { id } = req.params;
         const comments = await postService.getCommentsByPost(id);
         res.json(comments);
     } catch (err) {
@@ -67,7 +59,7 @@ const getPostComments = async (req, res) => {
 
 const addComment = async (req, res) => {
     try {
-        const { id } = req.params; 
+        const { id } = req.params;
         const newComment = await postService.createComment({ ...req.body, postId: id });
         res.status(201).json(newComment);
     } catch (err) {
@@ -87,33 +79,16 @@ const updateComment = async (req, res) => {
 };
 
 const deleteComment = async (req, res) => {
-    console.log("🔥 THIS IS THE CONTROLLER FILE");
-    
     try {
         const { commentId } = req.params;
-        //const { userId } = req.query;
-
-        console.log(`Controller: בקשת מחיקת תגובה ${commentId} ע"י משתמש ${userId}`);
-
         const result = await postService.removeComment(commentId);
-        
         if (result.affectedRows === 0) {
             return res.status(403).json({ message: "לא ניתן למחוק את התגובה" });
         }
-
         res.json({ message: "התגובה נמחקה" });
     } catch (err) {
         res.status(400).json({ message: err.message });
     }
 };
 
-module.exports = { 
-    getAllPosts, 
-    createPost, 
-    updatePost, 
-    deletePost, 
-    getPostComments, 
-    addComment, 
-    updateComment, 
-    deleteComment 
-};
+module.exports = { getAllPosts, createPost, updatePost, deletePost, getPostComments, addComment, updateComment, deleteComment };

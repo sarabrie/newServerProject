@@ -6,9 +6,9 @@ import { getList,getCurrentUser } from "../api/api";
 export default function PostsPage() {
   const { userId } = useParams();
   const currentUser = getCurrentUser();
-  if (userId !== currentUser.id) {
+  if (userId != currentUser.id) {
      alert("אין לך גישה לעמוד זה.");
-        return <Navigate to={`http://localhost:5173/users/${currentUser.id}/home`} />; // החזר לדף הבית אם ID שונה
+        return <Navigate to={`/users/${currentUser.id}/home`} />; // החזר לדף הבית אם ID שונה
   }
   const updatePost = (item, updatedFields) => ({
     ...item,

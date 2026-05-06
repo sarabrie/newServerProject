@@ -10,8 +10,6 @@ import HomePage from "./components/HomePage.jsx";
 
 import TodosPage from "./page/TodosPage.jsx";
 import PostsPage from "./page/PostsPage.jsx";
-import AlbumsPage from "./page/AlbumsPage.jsx";
-import PhotosPage from "./page/PhotosPage.jsx";
 import CommentsPage from "./page/CommentsPage.jsx";
 
 function PrivateRoute({ user, children }) {
@@ -40,7 +38,7 @@ function App() {
   return (
     <Routes>
       <Route path="/login" element={<Login onLogin={setUser} />} />
-      <Route path="/register" element={<Register />} />
+      <Route path="/register" element={<Register onLogin={setUser} />} />
       <Route
         path="/complete-profile"
         element={<CompleteProfile setUser={setUser} />}
@@ -62,10 +60,6 @@ function App() {
           <Route path="posts" element={<PostsPage />} />
           <Route path="Info" element={<Info />} />
 
-          <Route path="albums">
-            <Route index element={<AlbumsPage />} />
-            <Route path=":albumId/photos" element={<PhotosPage />} />
-          </Route>
           <Route path="posts">
             <Route index element={<PostsPage />} />
             <Route path=":postId/comments" element={<CommentsPage />} />

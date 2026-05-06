@@ -1,20 +1,29 @@
-console.log("🔥🔥🔥 THIS FILE IS RUNNING");
 const db = require("../db/connection");
 
-// --- פוסטים (Posts) ---
+const buildQuery = (base, params = {}) => {
+    const { _limit, _page, _sort = "id", _order = "ASC" } = params;
+    const limit = parseInt(_limit) || null;
+    const offset = _page && limit ? (parseInt(_page) - 1) * limit : 0;
+    let query = `${base} ORDER BY ${_sort} ${_order}`;
+    const extra = [];
+    if (limit) { query += " LIMIT ? OFFSET ?"; extra.push(limit, offset); }
+    return { query, extra };
+};
 
-const getAll = () => {
+const getAll = (params = {}) => {
+    const { query, extra } = buildQuery("SELECT * FROM posts", params);
     return new Promise((resolve, reject) => {
-        db.query("SELECT * FROM posts", (err, results) => {
+        db.query(query, extra, (err, results) => {
             if (err) return reject(err);
             resolve(results);
         });
     });
 };
 
-const getByUserId = (userId) => {
+const getByUserId = (userId, params = {}) => {
+    const { query, extra } = buildQuery("SELECT * FROM posts WHERE userId = ?", params);
     return new Promise((resolve, reject) => {
-        db.query("SELECT * FROM posts WHERE userId = ?", [userId], (err, results) => {
+        db.query(query, [userId, ...extra], (err, results) => {
             if (err) return reject(err);
             resolve(results);
         });
@@ -33,49 +42,29 @@ const create = (postData) => {
 };
 
 const update = (id, userId, postData) => {
-    console.log("🔥 MODEL UPDATE RUNNING");
     return new Promise((resolve, reject) => {
-
-        db.query(
-            "UPDATE posts SET ? WHERE id = ? AND userId = ?",
-            [postData, id, userId],
-            (err, result) => {
-                if (err) return reject(err);
-
-                if (result.affectedRows === 0) {
-                    return reject(new Error("Post not found or not allowed"));
-                }
-
-                db.query(
-                    "SELECT * FROM posts WHERE id = ?",
-                    [id],
-                    (err2, rows) => {
-                        if (err2) return reject(err2);
-
-                        resolve(rows[0]); // 👈 זה מה שצריך
-                    }
-                );
-            }
-        );
+        db.query("UPDATE posts SET ? WHERE id = ? AND userId = ?", [postData, id, userId], (err, result) => {
+            if (err) return reject(err);
+            if (result.affectedRows === 0) return reject(new Error("Post not found or not allowed"));
+            db.query("SELECT * FROM posts WHERE id = ?", [id], (err2, rows) => {
+                if (err2) return reject(err2);
+                resolve(rows[0]);
+            });
+        });
     });
 };
+
 const deleteById = (id, userId) => {
     return new Promise((resolve, reject) => {
-        // שלב א': ניתוק התגובות מהפוסט (הפיכת postId ל-null)
-        db.query("UPDATE comments SET postId = NULL WHERE postId = ?", [id], (err, result) => {
+        db.query("UPDATE comments SET postId = NULL WHERE postId = ?", [id], (err) => {
             if (err) return reject(err);
-
-            // שלב ב': עכשיו אפשר למחוק את הפוסט בבטחה
-            const sql = "DELETE FROM posts WHERE id = ? AND userId = ?";
-            db.query(sql, [id, userId], (err, result) => {
+            db.query("DELETE FROM posts WHERE id = ? AND userId = ?", [id, userId], (err, result) => {
                 if (err) return reject(err);
                 resolve(result);
             });
         });
     });
 };
-
-// --- תגובות (Comments) ---
 
 const getComments = (postId) => {
     return new Promise((resolve, reject) => {
@@ -87,20 +76,13 @@ const getComments = (postId) => {
 };
 
 const addComment = (commentData) => {
-    // הוצאנו את userId מהרשימה כי הוא לא קיים בטבלת comments ב-DB
     const { postId, name, email, body } = commentData;
-
     return new Promise((resolve, reject) => {
-        const query = "INSERT INTO comments (postId, name, email, body) VALUES (?, ?, ?, ?)";
-        const values = [postId, name, email, body];
-
-        db.query(query, values, (err, result) => {
-            if (err) {
-                console.error("MySQL Error:", err); // הדפסת השגיאה המדויקת לטרמינל של השרת
-                return reject(err);
-            }
-            resolve({ id: result.insertId, ...commentData });
-        });
+        db.query("INSERT INTO comments (postId, name, email, body) VALUES (?, ?, ?, ?)",
+            [postId, name, email, body], (err, result) => {
+                if (err) return reject(err);
+                resolve({ id: result.insertId, ...commentData });
+            });
     });
 };
 
@@ -115,25 +97,11 @@ const updateComment = (id, userId, commentData) => {
 
 const deleteComment = (id) => {
     return new Promise((resolve, reject) => {
-        //db.query("DELETE FROM comments WHERE id = ? AND userId = ?", [id, userId], (err, result) => {
-        db.query(
-            "DELETE FROM comments WHERE id = ?",
-            [id],
-            (err, result) => {
-                if (err) return reject(err);
-                resolve(result);
-            });
+        db.query("DELETE FROM comments WHERE id = ?", [id], (err, result) => {
+            if (err) return reject(err);
+            resolve(result);
+        });
     });
 };
 
-module.exports = {
-    getAll,
-    getByUserId,
-    create,
-    update,
-    deleteById,
-    getComments,
-    addComment,
-    updateComment,
-    deleteComment
-};
+module.exports = { getAll, getByUserId, create, update, deleteById, getComments, addComment, updateComment, deleteComment };

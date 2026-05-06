@@ -6,9 +6,9 @@ import ListPage from "../components/ListPage";
 export default function CommentsPage() {
   const { userId, postId } = useParams();
   const currentUser = getCurrentUser();
-  if (userId !== currentUser.id) {
+  if (userId != currentUser.id) {
     alert("אין לך גישה לעמוד זה.");
-    return <Navigate to={`http://localhost:5173/users/${currentUser.id}/home`} />;
+    return <Navigate to={`/users/${currentUser.id}/posts`} />;
   }
 const fetchMycomments = async (page, limit) => {
   const start = (page - 1) * limit;

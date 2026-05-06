@@ -25,4 +25,11 @@ const signup = async (username, password) => {
   return newUser;
 };
 
-module.exports = { login, signup }; 
+const createUser = async (userData) => {
+  const { username, password } = userData;
+  const existing = await userModel.findByUsername(username);
+  if (existing) throw new Error("User already exists");
+  return await userModel.createUser(username, password);
+};
+
+module.exports = { login, signup, createUser };

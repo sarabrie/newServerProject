@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import { signUp } from "../../api/api";
 
-function Register() {
+function Register({ onLogin }) {
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
     username: "",
@@ -24,9 +24,14 @@ function Register() {
     }
 
     try {
-      await signUp(formData.username);
-
- navigate(`/users/${user.id}/home`);
+      const user = await signUp(formData.username, formData.password);
+      if (!user) {
+        alert("שגיאה בהרשמה");
+        return;
+      }
+      localStorage.setItem("currentUser", JSON.stringify(user));
+      onLogin({ username: user.username, id: user.id });
+      navigate(`/users/${user.id}/home`);
     } catch (err) {
       alert(err.message);
     }
@@ -61,6 +66,7 @@ function Register() {
       />
 
       <button type="submit">Register</button>
+      <p>כבר רשומה? <Link to="/login">התחברי כאן</Link></p>
     </form>
   );
 }

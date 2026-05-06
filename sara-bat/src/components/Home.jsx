@@ -5,6 +5,7 @@ function Home({ user }) {
 
   const handleLogout = () => {
     localStorage.clear();
+    localStorage.removeItem("token");
     navigate("/login");
   };
 
@@ -14,10 +15,9 @@ function Home({ user }) {
         <h1>{user.username}</h1>
       </header>
       <nav>
-        <NavLink to={`/users/${user.id}/info`}>Info</NavLink> |{" "}
+        <NavLink to={`/users/${user.id}/Info`}>Info</NavLink> |{" "}
         <NavLink to={`/users/${user.id}/todos`}>Todos</NavLink> |{" "}
         <NavLink to={`/users/${user.id}/posts`}>Posts</NavLink> |{" "}
-        <NavLink to={`/users/${user.id}/albums`}>Albums</NavLink> |{" "}
         <button onClick={handleLogout}>Logout</button>
 
       </nav>

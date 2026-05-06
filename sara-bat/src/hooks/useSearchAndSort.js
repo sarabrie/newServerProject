@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { searchOne } from "../api/api";
 
 function useSearchAndSort({
   title,
@@ -13,26 +12,23 @@ function useSearchAndSort({
   const [searchField, setSearchField] = useState("all");
 
   useEffect(() => {
-    const runSearch = async () => {
-      if (!searchValue) {
-        setFiltered(items);
-        return;
-      }
-      const fieldsToSearch =
-        searchField === "all"
-          ? searchableFields.filter((field) => field !== "all")
-          : [searchField];
+    if (!searchValue) {
+      setFiltered(items);
+      return;
+    }
+    const fieldsToSearch =
+      searchField === "all"
+        ? searchableFields.filter((f) => f !== "all")
+        : [searchField];
 
-      const result = await searchOne(
-        title.toLowerCase(),
-        searchValue,
-        fieldsToSearch,
-        baseData,
-        userId
-      );
-      setFiltered(result || []);
-    };
-    runSearch();
+    setFiltered(
+      items.filter(item =>
+        fieldsToSearch.some(field =>
+          item[field] != null &&
+          item[field].toString().toLowerCase().includes(searchValue.toLowerCase())
+        )
+      )
+    );
   }, [searchValue, searchField, items]);
 
   const sortBy = (field) => {
@@ -48,8 +44,9 @@ function useSearchAndSort({
       setFiltered(items);
       return;
     }
+    const isDone = completed === "done";
     setFiltered(
-      items.filter(item => item.completed === (completed === "done"))
+      items.filter(item => Boolean(item.completed) === isDone)
     );
   };
 

@@ -7,9 +7,9 @@ function Info() {
     return <div>אין משתמש מחובר</div>;
   }
   const { userId } = useParams();
-  if (userId !== user.id) {
+  if (userId != user.id) {
     alert("אין לך גישה לעמוד זה.");
-    return <Navigate to={`http://localhost:5173/users/${user.id}/home`} />; // החזר לדף הבית אם ID שונה
+    return <Navigate to={`/users/${user.id}/Info`} />;
   }
 
   const navigate = useNavigate();

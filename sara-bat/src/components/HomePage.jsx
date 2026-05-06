@@ -4,9 +4,9 @@ function HomePage() {
     const user = JSON.parse(localStorage.getItem("currentUser"));
     const { userId } = useParams();
     const currentUser = JSON.parse(localStorage.getItem("currentUser"));
-    if ((userId) !== currentUser.id) {
+    if (userId != currentUser.id) {
         alert("אין לך גישה לעמוד זה.");
-        return <Navigate to={`http://localhost:5173/users/${currentUser.id}/home`} />;
+        return <Navigate to={`/users/${currentUser.id}/home`} />;
     }
 
     return (
@@ -16,16 +16,6 @@ function HomePage() {
 
             <h2>מה אפשר לעשות?</h2>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "20px", marginTop: "20px" }}>
-                <div style={{ padding: "10px", border: "1px solid #ccc", borderRadius: "8px" }}>
-                    <h3>אלבומים</h3>
-                    <p>צפו בכל האלבומים שיצרתם ושמרתם.</p>
-                </div>
-
-                <div style={{ padding: "10px", border: "1px solid #ccc", borderRadius: "8px" }}>
-                    <h3>תמונות</h3>
-                    <p>צפו בכל התמונות שלכם מתוך האלבומים.</p>
-                </div>
-
                 <div style={{ padding: "10px", border: "1px solid #ccc", borderRadius: "8px" }}>
                     <h3>הודעות</h3>
                     <p>בדקו את ההודעות והתגובות שלכם באתר.</p>

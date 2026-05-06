@@ -13,16 +13,15 @@ function useCrud({ title, baseData, setItems, setFiltered, onUpdate, primaryFiel
     const updated = await updateData(entity, args[0].id, payload);
     setItems(prev => prev.map(i => (i.id === updated.id ? updated : i)));
     setFiltered(prev => prev.map(i => (i.id === updated.id ? updated : i)));
-    console.log("SERVER RETURN:", updated);
   };
 
 
   const toggle = async (item) => {
-    console.log("the toggle hook");
-    
-    const updated = await toggleCompleted(item);
-    setItems(prev => prev.map(i => (i.id === updated.id ? updated : i)));
-    setFiltered(prev => prev.map(i => (i.id === updated.id ? updated : i)));
+    const newCompleted = item.completed ? 0 : 1;
+    await toggleCompleted(item);
+    const updatedItem = { ...item, completed: newCompleted };
+    setItems(prev => prev.map(i => (i.id === item.id ? updatedItem : i)));
+    setFiltered(prev => prev.map(i => (i.id === item.id ? updatedItem : i)));
   };
 
   const remove = async (id) => {

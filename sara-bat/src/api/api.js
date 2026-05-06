@@ -108,9 +108,10 @@ export async function fetchUserData(endpoint) {
 }
 
 export async function toggleCompleted(todo) {
+  console.log("API: toggleCompleted called for todo:", todo);
   try {
     return await request(`${BASE_URL}/todos/${todo.id}`, {
-      method: "PATCH",
+      method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ completed: !todo.completed })
     });

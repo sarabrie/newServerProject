@@ -17,6 +17,8 @@ function useCrud({ title, baseData, setItems, setFiltered, onUpdate, primaryFiel
 
 
   const toggle = async (item) => {
+    console.log("the toggle hook");
+    
     const updated = await toggleCompleted(item);
     setItems(prev => prev.map(i => (i.id === updated.id ? updated : i)));
     setFiltered(prev => prev.map(i => (i.id === updated.id ? updated : i)));

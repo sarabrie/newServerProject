@@ -38,6 +38,7 @@ const create = (todoData) => {
 // עדכון משימה (כולל שינוי סטטוס ה-Checkbox)
 const update = (id, updateData) => {
     return new Promise((resolve, reject) => {
+        console.log("🔥 THIS IS THE ACTIVE MODEL FILE");
         // בנייה דינמית של השאילתה לפי מה שנשלח (title או completed)
         db.query("UPDATE todos SET ? WHERE id = ?", [updateData, id], (err, result) => {
             if (err) return reject(err);

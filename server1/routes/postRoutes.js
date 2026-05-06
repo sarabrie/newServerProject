@@ -1,7 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const postController = require("../controllers/postController");
-
+console.log("🔥 THIS IS THE ACTIVE router FILE");
 // --- פוסטים (Posts) ---
 router.get("/", postController.getAllPosts); 
 router.post("/", postController.createPost); 

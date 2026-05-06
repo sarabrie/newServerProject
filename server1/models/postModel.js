@@ -1,3 +1,4 @@
+console.log("🔥🔥🔥 THIS FILE IS RUNNING");
 const db = require("../db/connection");
 
 // --- פוסטים (Posts) ---
@@ -32,15 +33,32 @@ const create = (postData) => {
 };
 
 const update = (id, userId, postData) => {
+    console.log("🔥 MODEL UPDATE RUNNING");
     return new Promise((resolve, reject) => {
-        // עדכון רק אם ה-id וה-userId מתאימים
-        db.query("UPDATE posts SET ? WHERE id = ? AND userId = ?", [postData, id, userId], (err, result) => {
-            if (err) return reject(err);
-            resolve(result);
-        });
+
+        db.query(
+            "UPDATE posts SET ? WHERE id = ? AND userId = ?",
+            [postData, id, userId],
+            (err, result) => {
+                if (err) return reject(err);
+
+                if (result.affectedRows === 0) {
+                    return reject(new Error("Post not found or not allowed"));
+                }
+
+                db.query(
+                    "SELECT * FROM posts WHERE id = ?",
+                    [id],
+                    (err2, rows) => {
+                        if (err2) return reject(err2);
+
+                        resolve(rows[0]); // 👈 זה מה שצריך
+                    }
+                );
+            }
+        );
     });
 };
-
 const deleteById = (id, userId) => {
     return new Promise((resolve, reject) => {
         // שלב א': ניתוק התגובות מהפוסט (הפיכת postId ל-null)

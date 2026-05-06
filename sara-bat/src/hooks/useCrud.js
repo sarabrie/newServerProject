@@ -13,6 +13,7 @@ function useCrud({ title, baseData, setItems, setFiltered, onUpdate, primaryFiel
     const updated = await updateData(entity, args[0].id, payload);
     setItems(prev => prev.map(i => (i.id === updated.id ? updated : i)));
     setFiltered(prev => prev.map(i => (i.id === updated.id ? updated : i)));
+    console.log("SERVER RETURN:", updated);
   };
 
 

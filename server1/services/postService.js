@@ -17,6 +17,7 @@ const addPost = async (postData) => {
 };
 
 const updatePost = async (id, userId, postData) => {
+    console.log("🔥 THIS IS THE ACTIVE service FILE");
     if (!id || !userId) throw new Error("מזהה פוסט או משתמש חסר");
     return await postModel.update(id, userId, postData);
 };

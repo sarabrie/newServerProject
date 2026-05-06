@@ -22,6 +22,7 @@ const createPost = async (req, res) => {
 };
 
 const updatePost = async (req, res) => {
+    console.log("🔥 THIS IS THE CONTROLLER FILE");
     try {
         const { id } = req.params;
         const { userId } = req.query; // חילוץ המשתמש המבצע

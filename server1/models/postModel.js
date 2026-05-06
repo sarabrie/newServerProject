@@ -24,11 +24,11 @@ const getByUserId = (userId) => {
 const create = (postData) => {
     const { userId, title, body } = postData;
     return new Promise((resolve, reject) => {
-        db.query("INSERT INTO posts (userId, title, body) VALUES (?, ?, ?)", 
-        [userId, title, body], (err, result) => {
-            if (err) return reject(err);
-            resolve({ id: result.insertId, ...postData });
-        });
+        db.query("INSERT INTO posts (userId, title, body) VALUES (?, ?, ?)",
+            [userId, title, body], (err, result) => {
+                if (err) return reject(err);
+                resolve({ id: result.insertId, ...postData });
+            });
     });
 };
 
@@ -88,8 +88,8 @@ const getComments = (postId) => {
 
 const addComment = (commentData) => {
     // הוצאנו את userId מהרשימה כי הוא לא קיים בטבלת comments ב-DB
-    const { postId, name, email, body } = commentData; 
-    
+    const { postId, name, email, body } = commentData;
+
     return new Promise((resolve, reject) => {
         const query = "INSERT INTO comments (postId, name, email, body) VALUES (?, ?, ?, ?)";
         const values = [postId, name, email, body];
@@ -113,23 +113,27 @@ const updateComment = (id, userId, commentData) => {
     });
 };
 
-const deleteComment = (id, userId) => {
+const deleteComment = (id) => {
     return new Promise((resolve, reject) => {
-        db.query("DELETE FROM comments WHERE id = ? AND userId = ?", [id, userId], (err, result) => {
-            if (err) return reject(err);
-            resolve(result);
-        });
+        //db.query("DELETE FROM comments WHERE id = ? AND userId = ?", [id, userId], (err, result) => {
+        db.query(
+            "DELETE FROM comments WHERE id = ?",
+            [id],
+            (err, result) => {
+                if (err) return reject(err);
+                resolve(result);
+            });
     });
 };
 
-module.exports = { 
-    getAll, 
-    getByUserId, 
-    create, 
-    update, 
-    deleteById, 
-    getComments, 
-    addComment, 
-    updateComment, 
-    deleteComment 
+module.exports = {
+    getAll,
+    getByUserId,
+    create,
+    update,
+    deleteById,
+    getComments,
+    addComment,
+    updateComment,
+    deleteComment
 };

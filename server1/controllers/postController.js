@@ -55,6 +55,7 @@ const deletePost = async (req, res) => {
 // --- תגובות (Comments) ---
 
 const getPostComments = async (req, res) => {
+    console.log("🔥 THIS IS THE CONTROLLER FILE");
     try {
         const { id } = req.params; 
         const comments = await postService.getCommentsByPost(id);
@@ -86,13 +87,15 @@ const updateComment = async (req, res) => {
 };
 
 const deleteComment = async (req, res) => {
+    console.log("🔥 THIS IS THE CONTROLLER FILE");
+    
     try {
         const { commentId } = req.params;
-        const { userId } = req.query;
+        //const { userId } = req.query;
 
         console.log(`Controller: בקשת מחיקת תגובה ${commentId} ע"י משתמש ${userId}`);
 
-        const result = await postService.removeComment(commentId, userId);
+        const result = await postService.removeComment(commentId);
         
         if (result.affectedRows === 0) {
             return res.status(403).json({ message: "לא ניתן למחוק את התגובה" });

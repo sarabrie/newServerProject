@@ -48,7 +48,8 @@ function ListPage({
   const handleUpdate = crud.update;
   const handleToggle = crud.toggle;
   const handleDelete = crud.remove;
-
+console.log("items:", items);
+console.log("filtered:", filtered);
   return (
     <div>
       <div style={{ display: "flex", gap: 10, marginBottom: 15 }}>

@@ -21,13 +21,145 @@ INSERT INTO todos (id, userId, title, completed) VALUES
 
 
 
-INSERT INTO posts (id, userId, title, body) VALUES 
+INSERT INTO posts (id, userId, title, body) VALUES
 (1, 1, 'post 1', 'text'),
 (2, 1, 'post 2', 'text'),
-(3, 2, 'post 3', 'text');
-INSERT INTO comments (id, postId, name, email, body) VALUES 
-(1, 1, 'id labore ex et quam laborum', 'Eliseo@gardner.biz', 'text'),
-(2, 1, 'quo vero reiciendis velit similique earum', 'Jayne_Kuhic@sydney.com', 'text'),
-(3, 1, 'odio adipisci rerum aut animi', 'Nikita@garfield.biz', 'text'),
-(6, 2, 'et fugit eligendi deleniti', 'Presley.Mueller@myrl.com', 'text'),
-(11, 3, 'fugit labore quia mollitia', 'Veronica_Goodwin@timmothy.net', 'text');
+(3, 2, 'post 3', 'text'),
+(4, 2, 'post 4', 'text'),
+(5, 3, 'post 5', 'text'),
+(6, 3, 'post 6', 'text'),
+(7, 4, 'post 7', 'text'),
+(8, 4, 'post 8', 'text'),
+(9, 5, 'post 9', 'text'),
+(10, 5, 'post 10', 'text'),
+(11, 1, 'post 11', 'text'),
+(12, 2, 'post 12', 'text'),
+(13, 3, 'post 13', 'text'),
+(14, 4, 'post 14', 'text'),
+(15, 5, 'post 15', 'text'),
+(16, 1, 'post 16', 'text'),
+(17, 2, 'post 17', 'text'),
+(18, 3, 'post 18', 'text'),
+(19, 4, 'post 19', 'text'),
+(20, 5, 'post 20', 'text');
+
+INSERT INTO comments (id, postId, name, email, body) VALUES
+-- Post 1
+(1, 1, 'comment 1 for post 1', 'user1@mail.com', 'text'),
+(2, 1, 'comment 2 for post 1', 'user2@mail.com', 'text'),
+(3, 1, 'comment 3 for post 1', 'user3@mail.com', 'text'),
+(4, 1, 'comment 4 for post 1', 'user4@mail.com', 'text'),
+(5, 1, 'comment 5 for post 1', 'user5@mail.com', 'text'),
+(6, 1, 'comment 6 for post 1', 'user6@mail.com', 'text'),
+(7, 1, 'comment 7 for post 1', 'user7@mail.com', 'text'),
+(8, 1, 'comment 8 for post 1', 'user8@mail.com', 'text'),
+(9, 1, 'comment 9 for post 1', 'user9@mail.com', 'text'),
+(10, 1, 'comment 10 for post 1', 'user10@mail.com', 'text'),
+
+-- Post 2
+(11, 2, 'comment 1 for post 2', 'user11@mail.com', 'text'),
+(12, 2, 'comment 2 for post 2', 'user12@mail.com', 'text'),
+(13, 2, 'comment 3 for post 2', 'user13@mail.com', 'text'),
+(14, 2, 'comment 4 for post 2', 'user14@mail.com', 'text'),
+(15, 2, 'comment 5 for post 2', 'user15@mail.com', 'text'),
+(16, 2, 'comment 6 for post 2', 'user16@mail.com', 'text'),
+(17, 2, 'comment 7 for post 2', 'user17@mail.com', 'text'),
+(18, 2, 'comment 8 for post 2', 'user18@mail.com', 'text'),
+(19, 2, 'comment 9 for post 2', 'user19@mail.com', 'text'),
+(20, 2, 'comment 10 for post 2', 'user20@mail.com', 'text'),
+
+-- Post 3
+(21, 3, 'comment 1 for post 3', 'user21@mail.com', 'text'),
+(22, 3, 'comment 2 for post 3', 'user22@mail.com', 'text'),
+(23, 3, 'comment 3 for post 3', 'user23@mail.com', 'text'),
+(24, 3, 'comment 4 for post 3', 'user24@mail.com', 'text'),
+(25, 3, 'comment 5 for post 3', 'user25@mail.com', 'text'),
+(26, 3, 'comment 6 for post 3', 'user26@mail.com', 'text'),
+(27, 3, 'comment 7 for post 3', 'user27@mail.com', 'text'),
+(28, 3, 'comment 8 for post 3', 'user28@mail.com', 'text'),
+(29, 3, 'comment 9 for post 3', 'user29@mail.com', 'text'),
+(30, 3, 'comment 10 for post 3', 'user30@mail.com', 'text'),
+
+-- Post 4
+(31, 4, 'comment 1 for post 4', 'user31@mail.com', 'text'),
+(32, 4, 'comment 2 for post 4', 'user32@mail.com', 'text'),
+(33, 4, 'comment 3 for post 4', 'user33@mail.com', 'text'),
+(34, 4, 'comment 4 for post 4', 'user34@mail.com', 'text'),
+(35, 4, 'comment 5 for post 4', 'user35@mail.com', 'text'),
+(36, 4, 'comment 6 for post 4', 'user36@mail.com', 'text'),
+(37, 4, 'comment 7 for post 4', 'user37@mail.com', 'text'),
+(38, 4, 'comment 8 for post 4', 'user38@mail.com', 'text'),
+(39, 4, 'comment 9 for post 4', 'user39@mail.com', 'text'),
+(40, 4, 'comment 10 for post 4', 'user40@mail.com', 'text'),
+
+-- Post 5
+(41, 5, 'comment 1 for post 5', 'user41@mail.com', 'text'),
+(42, 5, 'comment 2 for post 5', 'user42@mail.com', 'text'),
+(43, 5, 'comment 3 for post 5', 'user43@mail.com', 'text'),
+(44, 5, 'comment 4 for post 5', 'user44@mail.com', 'text'),
+(45, 5, 'comment 5 for post 5', 'user45@mail.com', 'text'),
+(46, 5, 'comment 6 for post 5', 'user46@mail.com', 'text'),
+(47, 5, 'comment 7 for post 5', 'user47@mail.com', 'text'),
+(48, 5, 'comment 8 for post 5', 'user48@mail.com', 'text'),
+(49, 5, 'comment 9 for post 5', 'user49@mail.com', 'text'),
+(50, 5, 'comment 10 for post 5', 'user50@mail.com', 'text'),
+
+-- Post 6
+(51, 6, 'comment 1 for post 6', 'user51@mail.com', 'text'),
+(52, 6, 'comment 2 for post 6', 'user52@mail.com', 'text'),
+(53, 6, 'comment 3 for post 6', 'user53@mail.com', 'text'),
+(54, 6, 'comment 4 for post 6', 'user54@mail.com', 'text'),
+(55, 6, 'comment 5 for post 6', 'user55@mail.com', 'text'),
+(56, 6, 'comment 6 for post 6', 'user56@mail.com', 'text'),
+(57, 6, 'comment 7 for post 6', 'user57@mail.com', 'text'),
+(58, 6, 'comment 8 for post 6', 'user58@mail.com', 'text'),
+(59, 6, 'comment 9 for post 6', 'user59@mail.com', 'text'),
+(60, 6, 'comment 10 for post 6', 'user60@mail.com', 'text'),
+
+-- Post 7
+(61, 7, 'comment 1 for post 7', 'user61@mail.com', 'text'),
+(62, 7, 'comment 2 for post 7', 'user62@mail.com', 'text'),
+(63, 7, 'comment 3 for post 7', 'user63@mail.com', 'text'),
+(64, 7, 'comment 4 for post 7', 'user64@mail.com', 'text'),
+(65, 7, 'comment 5 for post 7', 'user65@mail.com', 'text'),
+(66, 7, 'comment 6 for post 7', 'user66@mail.com', 'text'),
+(67, 7, 'comment 7 for post 7', 'user67@mail.com', 'text'),
+(68, 7, 'comment 8 for post 7', 'user68@mail.com', 'text'),
+(69, 7, 'comment 9 for post 7', 'user69@mail.com', 'text'),
+(70, 7, 'comment 10 for post 7', 'user70@mail.com', 'text'),
+
+-- Post 8
+(71, 8, 'comment 1 for post 8', 'user71@mail.com', 'text'),
+(72, 8, 'comment 2 for post 8', 'user72@mail.com', 'text'),
+(73, 8, 'comment 3 for post 8', 'user73@mail.com', 'text'),
+(74, 8, 'comment 4 for post 8', 'user74@mail.com', 'text'),
+(75, 8, 'comment 5 for post 8', 'user75@mail.com', 'text'),
+(76, 8, 'comment 6 for post 8', 'user76@mail.com', 'text'),
+(77, 8, 'comment 7 for post 8', 'user77@mail.com', 'text'),
+(78, 8, 'comment 8 for post 8', 'user78@mail.com', 'text'),
+(79, 8, 'comment 9 for post 8', 'user79@mail.com', 'text'),
+(80, 8, 'comment 10 for post 8', 'user80@mail.com', 'text'),
+
+-- Post 9
+(81, 9, 'comment 1 for post 9', 'user81@mail.com', 'text'),
+(82, 9, 'comment 2 for post 9', 'user82@mail.com', 'text'),
+(83, 9, 'comment 3 for post 9', 'user83@mail.com', 'text'),
+(84, 9, 'comment 4 for post 9', 'user84@mail.com', 'text'),
+(85, 9, 'comment 5 for post 9', 'user85@mail.com', 'text'),
+(86, 9, 'comment 6 for post 9', 'user86@mail.com', 'text'),
+(87, 9, 'comment 7 for post 9', 'user87@mail.com', 'text'),
+(88, 9, 'comment 8 for post 9', 'user88@mail.com', 'text'),
+(89, 9, 'comment 9 for post 9', 'user89@mail.com', 'text'),
+(90, 9, 'comment 10 for post 9', 'user90@mail.com', 'text'),
+
+-- Post 10
+(91, 10, 'comment 1 for post 10', 'user91@mail.com', 'text'),
+(92, 10, 'comment 2 for post 10', 'user92@mail.com', 'text'),
+(93, 10, 'comment 3 for post 10', 'user93@mail.com', 'text'),
+(94, 10, 'comment 4 for post 10', 'user94@mail.com', 'text'),
+(95, 10, 'comment 5 for post 10', 'user95@mail.com', 'text'),
+(96, 10, 'comment 6 for post 10', 'user96@mail.com', 'text'),
+(97, 10, 'comment 7 for post 10', 'user97@mail.com', 'text'),
+(98, 10, 'comment 8 for post 10', 'user98@mail.com', 'text'),
+(99, 10, 'comment 9 for post 10', 'user99@mail.com', 'text'),
+(100, 10, 'comment 10 for post 10', 'user100@mail.com', 'text');

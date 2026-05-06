@@ -6,6 +6,7 @@ app.use(cors());
 app.use(express.json());
 
 // הלוג הכללי - מצוין שהוא כא
+//app.use("/comments", require('./routes/posts'));
 
 // הגדרת הראוטים
 app.use("/users", require("./routes/userRoutes"));

@@ -43,7 +43,7 @@ export async function signUp(username) {
       },
       body: JSON.stringify({ username, password })
     });
-   
+
     const data = await res.json(); // תמיד לקרוא קודם
 
     if (!res.ok) {
@@ -61,7 +61,7 @@ export async function signUp(username) {
 }
 
 export async function createUser(user) {
-    try {
+  try {
     const res = await fetch(`${BASE_URL}/users/createUser`, {
       method: "POST",
       headers: {
@@ -69,7 +69,7 @@ export async function createUser(user) {
       },
       body: JSON.stringify({ username, password })
     });
-   
+
     const data = await res.json(); // תמיד לקרוא קודם
 
     if (!res.ok) {
@@ -145,13 +145,15 @@ export async function getList(type, userId, start = 0, limit = 10, parentResourc
     if (!res.ok) throw new Error(`Failed to fetch ${type}`);
 
     const data = await res.json();
+    console.log("DATA:", data);
     return data;
   } catch (error) {
     console.error(`Error fetching ${type}:`, error);
+
     return [];
   }
 }
-  
+
 
 export async function getInnerList(to, from, Id, start = 0, limit = 10) {
   try {
@@ -201,34 +203,82 @@ export async function updateData(type, id, updatedBody) {
   }
 }
 
+// export async function deleteData(type, id) {
+//   try {
+//     // 1. שליפת המשתמש מה-localStorage
+//     const savedUser = localStorage.getItem("currentUser");
+//     if (!savedUser) {
+//       throw new Error("User not found in localStorage. Please login again.");
+//     }
+
+//     // 2. המרה לאובייקט וקבלת ה-ID
+//     const user = JSON.parse(savedUser);
+//     const currentUserId = user.id;
+//     console.log(`deleteData called with type: ${type}, id: ${id}, for userId: ${currentUserId}`);
+//     let url;
+//     // if (type === "comments") {
+//     //   url = `${BASE_URL}/posts/comments/${id}`;
+//     // } else {
+//     //   url = `${BASE_URL}/${type}/${id}`;
+//     // }
+//     if (type === "comments") {
+//       url = `${BASE_URL}/comments/${id}`;
+//     } else {
+//       url = `${BASE_URL}/${type}/${id}`;
+//     }
+
+//     // 3. הוספת ה-userId ל-URL כדי שהשרת יקבל אותו ב-req.query
+//     //const urlWithAuth = `${url}?userId=${currentUserId}`;
+
+//     console.log(`Attempting to delete with URL: ${urlWithAuth}`); // לוג לבדיקה
+//     const res = await fetch(urlWithAuth, {
+//       method: "DELETE",
+//       headers: {
+//         "Content-Type": "application/json"
+//       }
+//     });
+
+//     console.log(`סטטוס תגובה מהשרת: ${res.status}`);
+
+//     if (!res.ok) {
+//       const errorData = await res.json();
+//       throw new Error(errorData.message || `Failed to delete ${type}`);
+//     }
+
+//     return true;
+//   } catch (error) {
+//     console.error("שגיאה בפונקציית deleteData:", error.message);
+//     throw error;
+//   }
+// }
 export async function deleteData(type, id) {
   try {
-    // 1. שליפת המשתמש מה-localStorage
     const savedUser = localStorage.getItem("currentUser");
     if (!savedUser) {
       throw new Error("User not found in localStorage. Please login again.");
     }
 
-    // 2. המרה לאובייקט וקבלת ה-ID
     const user = JSON.parse(savedUser);
     const currentUserId = user.id;
-console.log(`deleteData called with type: ${type}, id: ${id}, for userId: ${currentUserId}`);  
+
+    console.log(`deleteData called with type: ${type}, id: ${id}, for userId: ${currentUserId}`);
+
     let url;
+
     if (type === "comments") {
-      url = `${BASE_URL}/posts/comments/${id}`; 
+      debugger
+      url = `${BASE_URL}/posts/comments/${id}`;
     } else {
       url = `${BASE_URL}/${type}/${id}`;
     }
 
-    // 3. הוספת ה-userId ל-URL כדי שהשרת יקבל אותו ב-req.query
-    const urlWithAuth = `${url}?userId=${currentUserId}`;
+    console.log(`Attempting to delete with URL: ${url}`);
 
-console.log(`Attempting to delete with URL: ${urlWithAuth}`); // לוג לבדיקה
-    const res = await fetch(urlWithAuth, { 
+    const res = await fetch(url, {
       method: "DELETE",
-      headers: {
-        "Content-Type": "application/json"
-      }
+      // headers: {
+      //   "Content-Type": "application/json"
+      // }
     });
 
     console.log(`סטטוס תגובה מהשרת: ${res.status}`);
@@ -252,14 +302,14 @@ export async function createData(type, newData) {
 
     // בניית ה-URL בצורה חכמה
     let url = `${BASE_URL}/${type}`;
-    
+
     // אם מדובר בתגובה, נבנה את הנתיב ההיררכי
     if (type === "comments" && newData.postId) {
       url = `${BASE_URL}/posts/${newData.postId}/comments`;
     }
 
     // נשלח רק מה שצריך (בלי userId אם זה קומנטס, או לפי הלוגיקה שלך)
-    const bodyData = type === "comments" 
+    const bodyData = type === "comments"
       ? newData // לתגובה לא צריך userId ב-DB שלך
       : { ...newData, userId: user?.id };
 
@@ -285,23 +335,29 @@ export async function searchOne(
   extraParams = {},
 ) {
   try {
-    let allResults = [];
-    for (const field of fields) {
-      const params = new URLSearchParams({
-        ...extraParams
-      });
-      const res = await fetch(
-        `${BASE_URL}/${type}?${params.toString()}`
-      );
-      if (!res.ok) continue;
-      const data = await res.json();
-      const filteredResults = data.filter(item => 
-        item[field] && item[field].toString().toLowerCase().includes(value.toLowerCase())
-      );
-      allResults = allResults.concat(filteredResults);
+    const actualFields = fields.filter(field => field !== "all");
+    const { postId, ...restParams } = extraParams;
+    const params = new URLSearchParams(restParams);
+
+    let url;
+    if (type === "comments" && postId) {
+      const query = params.toString();
+      url = `${BASE_URL}/posts/${postId}/comments${query ? `?${query}` : ""}`;
+    } else {
+      url = `${BASE_URL}/${type}${params.toString() ? `?${params.toString()}` : ""}`;
     }
-    const unique = Array.from(new Map(allResults.map(i => [i.id, i])).values());
-    return unique;
+
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`Failed to fetch ${type}`);
+
+    const data = await res.json();
+    const allResults = data.filter(item =>
+      actualFields.some(field =>
+        item[field] && item[field].toString().toLowerCase().includes(value.toLowerCase())
+      )
+    );
+
+    return allResults;
   } catch (error) {
     console.error("SearchOne error:", error);
     return [];

@@ -10,9 +10,7 @@ function useSearchAndSort({
   userId
 }) {
   const [searchValue, setSearchValue] = useState("");
-  const [searchField, setSearchField] = useState(
-    searchableFields[0] || "all"
-  );
+  const [searchField, setSearchField] = useState("all");
 
   useEffect(() => {
     const runSearch = async () => {
@@ -20,10 +18,15 @@ function useSearchAndSort({
         setFiltered(items);
         return;
       }
+      const fieldsToSearch =
+        searchField === "all"
+          ? searchableFields.filter((field) => field !== "all")
+          : [searchField];
+
       const result = await searchOne(
         title.toLowerCase(),
         searchValue,
-        searchField === "all" ? searchableFields : [searchField],
+        fieldsToSearch,
         baseData,
         userId
       );

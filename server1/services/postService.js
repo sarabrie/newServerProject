@@ -47,9 +47,9 @@ const editComment = async (id, userId, commentData) => {
     return await postModel.updateComment(id, userId, commentData);
 };
 
-const removeComment = async (id, userId) => {
-    if (!id || !userId) throw new Error("מזהה תגובה או משתמש חסר");
-    return await postModel.deleteComment(id, userId);
+const removeComment = async (id) => {
+    if (!id) throw new Error("מזהה תגובה או משתמש חסר");
+    return await postModel.deleteComment(id);
 };
 
 module.exports = { 
